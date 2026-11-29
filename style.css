@@ -299,6 +299,20 @@ b.pts{font-size:19px;font-weight:900;color:var(--a3)}
 .shirt{display:grid;place-items:center;width:70px;height:66px;color:#fff;font-size:24px;font-weight:900;background:linear-gradient(160deg,var(--a1),var(--turf1));
   clip-path:polygon(28% 0,40% 8%,60% 8%,72% 0,100% 20%,88% 40%,78% 34%,78% 100%,22% 100%,22% 34%,12% 40%,0 20%)}
 
+/* ตารางเหรียญ */
+.m1{--medal:#eab308}.m2{--medal:#9aa8b5}.m3{--medal:#c2773c}
+.medal-head{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.medal-head i{font-style:normal;font-size:19px;line-height:1;color:var(--medal);filter:drop-shadow(0 0 6px color-mix(in srgb,var(--medal) 55%,transparent))}
+.medal-n{display:inline-grid;place-items:center;min-width:36px;height:30px;border-radius:var(--rb);font-weight:900;font-size:17px;background:color-mix(in srgb,var(--medal) 22%,transparent);color:var(--ink);border:1px solid color-mix(in srgb,var(--medal) 55%,transparent)}
+td a.medal-n{color:var(--ink)}td a.medal-n:hover{text-decoration:none;background:color-mix(in srgb,var(--medal) 45%,transparent)}
+.medal-n.zero{background:none;border-color:transparent;color:var(--muted);font-weight:400}
+
+/* จับคู่เอง */
+.pick,.pairs{flex:1 1 100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr));gap:12px}
+.pairs{grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))}
+.pairs fieldset{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-left:4px solid var(--a1);border-radius:var(--r);padding:10px 14px 14px;margin:0;min-width:0}
+.pairs legend{font-weight:900;color:var(--a3);padding:0 6px}.pairs b{text-align:center}.pairs select,.pick select{width:100%}
+
 /* ทำเนียบแชมป์ */
 .podium{position:relative;display:grid;gap:22px}
 .champ{position:relative;overflow:hidden;text-align:center;border-radius:20px;padding:30px 18px;border:1px solid #d9a40688;background:radial-gradient(70% 70% at 50% 0,#d9a40633,transparent),var(--card)}
