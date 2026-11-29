@@ -1,10 +1,28 @@
 // ส่วนเสริมให้ใช้ง่ายขึ้น ทุกฟังก์ชันยังทำงานได้แม้ปิด JavaScript
 const make = (tag, props) => Object.assign(document.createElement(tag), props);
 
+// ถามยืนยันก่อนบันทึกผล กันกดพลาดข้างสนาม (อัปเดตผลสดไม่ถาม)
+function confirmResult(form, button) {
+  const { home, away } = form.dataset;
+  if (!home || button?.name !== 'status') return '';
+  const value = name => form.elements[name]?.value || '';
+  const pens = value('hp') && value('ap') ? `\nจุดโทษ ${value('hp')} - ${value('ap')}` : '';
+  return {
+    done: `ยืนยันผลการแข่งขัน\n${home}  ${value('hs') || '-'} : ${value('as_') || '-'}  ${away}${pens}`,
+    wo_home: `ให้ ${home} ชนะบาย ${away} ?`,
+    wo_away: `ให้ ${away} ชนะบาย ${home} ?`,
+    scheduled: `ยกเลิกผล ${home} พบ ${away} กลับเป็น "ยังไม่แข่ง" ?`,
+    postponed: `ยืนยันเลื่อนแข่ง ${home} พบ ${away} ?`,
+    abandoned: `ยืนยันยุติการแข่ง ${home} พบ ${away} ?`,
+  }[button.value] ?? '';
+}
+
 document.addEventListener('submit', e => {
   const form = e.target;
   const msg = form.dataset.confirm;
   if (msg && !confirm(msg)) return e.preventDefault();
+  const question = confirmResult(form, e.submitter);
+  if (question && !confirm(question)) return e.preventDefault();
   if (form.method !== 'post') return;
   // กันกดซ้ำ และจำตำแหน่งหน้าไว้หลังบันทึก
   const button = form.querySelector('button:not([type=button])');

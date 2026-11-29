@@ -25,7 +25,7 @@
     if (!a || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || a.target || a.hasAttribute('data-photo') || a.hasAttribute('download')) return;
     const url = new URL(a.href, location.href);
     // ลิงก์ดาวน์โหลดไม่เปลี่ยนหน้า จึงไม่แสดง
-    if (url.origin === location.origin && !/backup|\.csv$/.test(url.pathname) && !(url.pathname === location.pathname && url.hash)) loadingStart();
+    if (url.origin === location.origin && !/backup|\.(csv|xlsx)$/.test(url.pathname) && !(url.pathname === location.pathname && url.hash)) loadingStart();
   });
   document.addEventListener('submit', e => { if (!e.defaultPrevented) loadingStart(); });
   addEventListener('pageshow', loadingStop);
