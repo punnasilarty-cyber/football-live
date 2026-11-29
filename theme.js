@@ -9,4 +9,6 @@
     root.classList.toggle('calm', calm ? calm === '1' : matchMedia('(prefers-reduced-motion: reduce)').matches);
   } catch { root.dataset.theme = 'dark'; }
   root.classList.add('js');
+  // หลังบ้านเปลี่ยนหน้าทันที ไม่เล่นฉากเปลี่ยนหน้าที่กันการกดระหว่างเล่น
+  addEventListener('pagereveal', e => { if (location.pathname.startsWith('/admin')) e.viewTransition?.skipTransition(); });
 })();

@@ -446,9 +446,8 @@ h2::before{width:26px;height:26px;border-radius:50%;transform:none;background:ur
 .empty{padding:130px 28px 30px}
 .empty::before{content:"";position:absolute;left:50%;top:28px;width:78px;height:78px;margin-left:-39px;background:url(ball.svg) center/contain;filter:drop-shadow(0 14px 10px #0006)}
 /* หน้าเข้าสู่ระบบ: การ์ดกลางสนาม */
-form.login{--field:#080b11;color:var(--ink);border-color:color-mix(in srgb,var(--rim) 50%,transparent);flex-direction:column;align-items:stretch;max-width:420px;margin:0 auto;padding:130px 30px 30px;position:relative;
-  background:linear-gradient(180deg,#04060c55,#0f131b 190px),url(stadium.svg) center top/auto 190px no-repeat,#0f131b}
-form.login::before{content:"";position:absolute;left:50%;top:34px;width:84px;height:84px;margin-left:-42px;background:url(ball.svg) center/contain;filter:drop-shadow(0 12px 14px #000a)}
+form.login{--field:#080b11;color:var(--ink);border-color:color-mix(in srgb,var(--rim) 50%,transparent);flex-direction:column;align-items:stretch;max-width:420px;margin:0 auto;padding:100px 30px 30px;position:relative;
+  background:linear-gradient(180deg,#04060c33,#0f131b 100px),url(stadium.svg) center top/auto 190px no-repeat,#0f131b}
 .to-top{background:url(ball.svg) center/cover;font-size:24px;text-shadow:0 1px 4px #fff,0 0 8px #fff}
 
 /* ช่องสกอร์พื้นใส: ใช้สีตัวเลขตามธีมของพื้นที่อยู่ จึงอ่านชัดทั้งการ์ดสว่างและฉากมืด */
@@ -593,10 +592,7 @@ button:hover .icon,.button:hover .icon{rotate:-10deg;scale:1.15}
 @keyframes ripple{to{scale:1;opacity:0}}
 /* ลิงก์ เมนู และการ์ด */
 nav.bar>a,nav.bar summary,nav.sub a,.tabs a,.dock>a,.dock summary{transition:background-color var(--t2) var(--out),color var(--t2),border-color var(--t2),scale var(--t2) var(--spring),translate var(--t2) var(--spring)}
-nav.bar>a:hover,nav.bar summary:hover,nav.sub a:hover,.tabs a:hover{translate:0 -2px}
-nav.bar>a:active,nav.bar summary:active,nav.sub a:active,.tabs a:active,.dock>a:active,.dock summary:active{scale:.93}
 .panel a,.group a{transition:background-color var(--t1),translate var(--t2) var(--spring)}
-.panel a:hover,.group a:hover{translate:5px 0}
 .panel a>.icon,.group a>.icon{transition:scale var(--t2) var(--spring),rotate var(--t2) var(--spring)}
 .panel a:hover>.icon,.group a:hover>.icon{scale:1.25;rotate:-8deg}
 .match,.step,.player,.shortcuts a,.tie{transition:transform var(--t2) var(--out),box-shadow var(--t3) var(--out),border-color var(--t2),scale var(--t2) var(--spring)}
@@ -839,6 +835,100 @@ canvas.fireworks{position:absolute;inset:0;width:100%;height:100%;z-index:30;poi
 @keyframes dribble{0%{transform:translate3d(0,0,17px) rotateZ(calc(var(--spin) * -1)) rotateX(calc(var(--tilt) * -1))}18%{transform:translate3d(-230px,70px,60px) rotateZ(calc(var(--spin) * -1)) rotateX(calc(var(--tilt) * -1)) rotate(300deg)}36%{transform:translate3d(-120px,130px,17px) rotateZ(calc(var(--spin) * -1)) rotateX(calc(var(--tilt) * -1)) rotate(520deg)}56%{transform:translate3d(150px,60px,90px) rotateZ(calc(var(--spin) * -1)) rotateX(calc(var(--tilt) * -1)) rotate(840deg)}74%{transform:translate3d(285px,0,17px) rotateZ(calc(var(--spin) * -1)) rotateX(calc(var(--tilt) * -1)) rotate(1100deg)}86%{transform:translate3d(100px,110px,40px) rotateZ(calc(var(--spin) * -1)) rotateX(calc(var(--tilt) * -1)) rotate(1300deg)}100%{transform:translate3d(0,0,17px) rotateZ(calc(var(--spin) * -1)) rotateX(calc(var(--tilt) * -1)) rotate(1440deg)}}
 .calm .stand::before,.calm .stand::after,.easy .stand::before,.easy .stand::after{display:none}
 
+/* ---- แบนเนอร์เล่นได้: ลูกบอล ป้ายหมุน และดวลจุดโทษ ---- */
+.hero::after{display:none}
+.hero .hero-ball{position:absolute;z-index:6;left:calc(50% - 60px);bottom:34px;width:120px;height:120px;min-height:0;padding:0;border-radius:50%;background:url(ball.svg) center/contain no-repeat;box-shadow:none;cursor:pointer;touch-action:manipulation;overflow:visible;translate:none;scale:none;transition:filter .2s;filter:drop-shadow(0 22px 14px #000b)}
+.hero .hero-ball::after,.hero .hero-ball:hover::after{content:"กดเพื่อเดาะบอล";position:absolute;left:50%;bottom:calc(100% + 8px);width:max-content;translate:-50% 0;padding:2px 12px;border-radius:999px;background:#000c;color:#fff;font-size:12px;opacity:0;transition:opacity .2s;pointer-events:none;top:auto;background-image:none}
+.hero .hero-ball:hover,.hero .hero-ball:focus-visible{filter:drop-shadow(0 22px 14px #000b) drop-shadow(0 0 22px var(--a3));box-shadow:none}
+.hero .hero-ball:hover::after,.hero .hero-ball:focus-visible::after{opacity:1}
+.hero .hero-ball:active{translate:none;scale:none;box-shadow:none}
+.hero .hero-ball:not(.flying){animation:idle-ball 3.2s ease-in-out infinite}
+.hero .hero-ball.flying::after{display:none}
+@keyframes idle-ball{50%{translate:0 -20px;rotate:30deg}}
+.juggle{position:absolute;z-index:5;left:50%;top:18px;translate:-50% 0;padding:6px 20px;border-radius:999px;background:#000b;border:1px solid var(--rim);color:#fde047;font-weight:900;white-space:nowrap}
+.hero>.penalty-start{position:absolute;z-index:5;right:22px;bottom:22px}
+.deck{display:flex;flex-direction:column;gap:10px;perspective:1000px}
+.deck-dots{display:flex;justify-content:center;gap:8px}
+.hero .deck-dots button{width:30px;min-width:0;height:8px;min-height:0;padding:0;border-radius:999px;background:#ffffff40;box-shadow:none;transition:width .3s,background-color .3s}
+.hero .deck-dots button[aria-pressed=true]{width:54px;background:var(--gold)}
+.hero .deck-dots button::after{display:none}
+.calm .hero .hero-ball,.easy .hero .hero-ball{animation:none}
+
+.penalty{width:min(760px,calc(100vw - 16px));max-height:calc(100vh - 16px);padding:18px;border:2px solid var(--rim);border-radius:24px;color:#fff;text-align:center;overflow:auto;background:linear-gradient(180deg,#04060cf2,#04060cc0),url(stadium.svg) center bottom/cover,#04060c}
+.penalty::backdrop{background:#000d}
+.penalty{overflow-x:hidden}
+.penalty h2{display:block;margin:0;font-size:28px;color:#fde047}.penalty h2::before,.penalty h2::after{display:none}
+.penalty .status{margin:6px 0 12px;font-size:17px;min-height:1.7em}
+.goal{position:relative;margin:0 auto;aspect-ratio:2/1;max-width:660px;border:8px solid #fff;border-bottom:0;border-radius:8px 8px 0 0;overflow:visible;
+  background:repeating-linear-gradient(90deg,transparent 0 22px,#ffffff38 22px 23px),repeating-linear-gradient(0deg,transparent 0 22px,#ffffff38 22px 23px),#0007}
+.goal::after{content:"";position:absolute;left:-30px;right:-30px;top:100%;height:70px;border-radius:0 0 18px 18px;background:repeating-linear-gradient(90deg,#0f6b36 0 60px,#12803f 60px 120px);border-top:5px solid #fff}
+.zones{position:absolute;inset:0;z-index:3;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr}
+.penalty .zones .zone{min-height:0;width:auto;height:auto;margin:6px;padding:0;border-radius:14px;background:transparent;border:2px dashed #ffffff40;box-shadow:none;translate:none;scale:none}
+.penalty .zones .zone:hover,.penalty .zones .zone:focus-visible{background:#fde04733;border-color:#fde047;box-shadow:none}
+.keeper{position:absolute;z-index:2;left:50%;bottom:0;width:70px;height:46%;translate:-50% 0;transition:left .45s cubic-bezier(.2,.8,.3,1),bottom .45s cubic-bezier(.2,.8,.3,1),rotate .45s}
+.keeper i{position:absolute;display:block}
+.keeper .head{left:19px;top:0;width:32px;height:32px;border-radius:50%;background:#f3c39a}
+.keeper .body{left:14px;top:30px;bottom:0;width:42px;border-radius:16px 16px 6px 6px;background:linear-gradient(#facc15 65%,#111 65%)}
+.keeper .arm{top:34px;width:44px;height:14px;border-radius:8px;background:#facc15}.keeper .arm::after{content:"";position:absolute;width:18px;height:20px;top:-3px;border-radius:7px;background:#fff}
+.keeper .arm.left{right:52px;rotate:24deg}.keeper .arm.left::after{left:-12px}.keeper .arm.right{left:52px;rotate:-24deg}.keeper .arm.right::after{right:-12px}
+.keeper[data-zone="0"]{left:18%;bottom:48%;rotate:-55deg}.keeper[data-zone="1"]{left:50%;bottom:40%}.keeper[data-zone="2"]{left:82%;bottom:48%;rotate:55deg}
+.keeper[data-zone="3"]{left:18%;bottom:0;rotate:-80deg}.keeper[data-zone="4"]{left:50%;bottom:0}.keeper[data-zone="5"]{left:82%;bottom:0;rotate:80deg}
+.shot{position:absolute;z-index:4;left:50%;top:calc(100% + 34px);width:44px;height:44px;translate:-50% -50%;border-radius:50%;background:url(ball.svg) center/contain;filter:drop-shadow(0 6px 8px #000a);pointer-events:none;transition:left .5s cubic-bezier(.3,.7,.4,1),top .5s cubic-bezier(.2,.8,.3,1),scale .5s,rotate .5s}
+.shot[data-zone]:not([data-zone=""]){scale:.8;rotate:720deg}
+.shot[data-zone="0"]{left:16%;top:22%}.shot[data-zone="1"]{left:50%;top:22%}.shot[data-zone="2"]{left:84%;top:22%}
+.shot[data-zone="3"]{left:16%;top:75%}.shot[data-zone="4"]{left:50%;top:75%}.shot[data-zone="5"]{left:84%;top:75%}.shot[data-zone="wide"]{left:96%;top:-16%}
+.marks{display:flex;justify-content:center;gap:12px;margin:92px 0 8px}
+.marks i{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;border:2px solid #ffffff66;font-style:normal;font-weight:900}
+.marks i.in{background:#15803d;border-color:#4ade80}.marks i.out{background:#b91c1c;border-color:#f87171}
+.penalty .actions{display:flex;justify-content:center;gap:10px;margin:0}
+
+@media screen and (max-width:760px){
+  .hero{padding-bottom:130px}
+  .hero .hero-ball{width:74px;height:74px;left:18px;bottom:18px}
+  .hero>.penalty-start{right:14px;bottom:30px}
+  .marks{margin-top:84px}.keeper{scale:.7;transform-origin:bottom}
+  .goal{margin:0 22px}.goal::after{left:-22px;right:-22px}
+  .hero .hero-ball{bottom:8px}.hero{padding-bottom:150px}
+}
+
+/* ---- โหมดสว่าง: แถบเมนู ตาราง หัวหน้าเพจ และท้ายเว็บใช้สีสว่าง ฉากสนามเป็นกลางวัน ----
+   (ฉากพิธีการ เช่น พิธีเปิด ถ้วย สนาม 3 มิติ ยังมืดเพื่อให้แสงเด่น) */
+:root[data-theme=light]{--bg-page:#f4f9ff;--bg:#f4f9ff;--card:#ffffff;--card2:#fbfdff;--soft:#eaf2fa;--line:#1e4e7a1f;--muted:#566574;--bar:#ffffff}
+:root[data-theme=light] :is(.top,.page-head,footer,th,form.login){--bg:inherit;--card:inherit;--card2:inherit;--ink:inherit;--ink2:inherit;--muted:inherit;--line:inherit;--soft:inherit;--a2:inherit;--a3:inherit;--a4:inherit}
+:root[data-theme=light] .top{--bar:#fff;background:#fffffff7;box-shadow:0 6px 24px #1e4e7a1f}
+:root[data-theme=light] nav.bar.admin{background:#f6faff}
+:root[data-theme=light] th{background:linear-gradient(180deg,#fffaf0,color-mix(in srgb,var(--rim) 26%,#fff));color:var(--a4);border-bottom:2px solid var(--rim)}
+:root[data-theme=light] .scroll{box-shadow:0 12px 30px #1e4e7a17}
+:root[data-theme=light] :is(.match,.group,.stats div,.player,.compare,form.row,.shortcuts a){box-shadow:0 10px 26px #1e4e7a17}
+:root[data-theme=light] .group h3{color:var(--ink);background:linear-gradient(90deg,#dff7e8,#c5efd6)}
+
+/* ภาพพื้นหลังกลางวัน  :where() ให้ภาพที่ผู้ดูแลอัปโหลดเองยังมีผลเหนือกว่า */
+:where(:root[data-theme=light]) .hero{background:#8ed1ff}
+:where(:root[data-theme=light]) .arena{background:#7cc4f5}
+:where(:root[data-theme=light]) .hero::before{background:linear-gradient(105deg,#0a4d86d9 0 26%,#0a5c9c80 50%,#ffffff00 76%),url(stadium-day.svg) center bottom/cover no-repeat}
+:where(:root[data-theme=light]) .arena::before{background:linear-gradient(180deg,#0a3f6e99,#0a4d8640 55%,#06351fbf),url(stadium-day.svg) center bottom/cover no-repeat}
+:where(:root[data-theme=light]) .page-head{background:linear-gradient(90deg,#fffffff2 0 30%,#ffffffb8 62%,#ffffff33),url(stadium-day.svg) center 62%/cover,#e3f5ff}
+:root[data-theme=light] .page-head{color:var(--ink);box-shadow:0 14px 36px #1e4e7a21}
+:root[data-theme=light] .page-head h1{background:none;color:var(--a4);filter:none}
+:root[data-theme=light] .page-head :is(.about,.crumb,.crumb a){color:var(--ink2);text-shadow:none}
+:root[data-theme=light] .page-head>.icon{color:var(--a3);opacity:.35}
+:root[data-theme=light] footer{color:var(--ink);text-shadow:0 1px 6px #fff;background:linear-gradient(180deg,var(--bg-page),#ffffff80 55%,#ffffffb3),url(stadium-day.svg) center bottom/cover}
+
+/* ป้ายสกอร์บนแบนเนอร์เป็นกระจกขาว */
+:root[data-theme=light] .spot{--ink:#13202c;--ink2:#2c3d4c;--muted:#566574;--line:#1e4e7a26;--soft:#e8f0f8;--card:#fff;--card2:#f6faff;--a2:#a17c24;--a3:#745710;--a4:#4d3a0a;color:var(--ink);background:#ffffffe6;border-color:#ffffff;box-shadow:0 24px 50px #0a3f6e59}
+:root[data-theme=light] .spot .side b{color:var(--ink)}:root[data-theme=light] .spot .side.win b{color:var(--a3)}
+:root[data-theme=light] .spot .countdown span{background:#eef5fc}:root[data-theme=light] .spot .countdown b{color:var(--a3)}
+:root[data-theme=light] .deck-dots{filter:drop-shadow(0 1px 3px #0008)}
+
+/* หน้าเข้าสู่ระบบ */
+:root[data-theme=light] form.login{--field:#fff;color:var(--ink);background:linear-gradient(180deg,#ffffff00 40px,#fff 98px),url(stadium-day.svg) center top/auto 190px no-repeat,#fff}
+:root[data-theme=light] form.login input{border:1px solid #1e4e7a4d}
+form.row.login>label:not(.check),form.row.login>button{flex:none} /* ฟอร์มเรียงแนวตั้ง ห้ามใช้ฐานความกว้างของจอแคบเป็นความสูง */
+@media screen and (max-width:760px){.page-head .about{max-width:calc(100% - 70px)}}
+.easy .page-head{background:#000}
+:root[data-theme=light].easy :is(.page-head,.arena,footer,.hero){background:#fff;color:#000}
+:root[data-theme=light].easy .arena :is(p,b,li,strong){color:#000;text-shadow:none}:root[data-theme=light].easy .hero :is(h1,p){background:none;color:#000;text-shadow:none;filter:none}
+
 /* หยุดแอนิเมชัน และโหมดอ่านง่าย */
 .calm *,.calm *::before,.calm *::after,.easy *,.easy *::before,.easy *::after{animation:none!important;transition:none!important}
 .calm .wait-in,.easy .wait-in{opacity:1}
@@ -888,7 +978,8 @@ canvas.fireworks{position:absolute;inset:0;width:100%;height:100%;z-index:30;poi
   .shortcuts{grid-template-columns:repeat(2,1fr);gap:10px}
   nav.bar.admin{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
   .hero::after{width:64px;height:64px;right:20px;bottom:16px}.hero{outline:0}
-  .hero .spot{transform:none}.hero::before{background:linear-gradient(180deg,#04060cee,#04060c99 55%,#04060c33),url(stadium.svg) 50% 100%/cover no-repeat}.hero::after{width:70px;height:70px}.cup{width:140px;height:164px}.steps3{gap:16px;padding:24px 12px 12px}
+  .hero .spot{transform:none}.hero::before{background:linear-gradient(180deg,#04060cee,#04060c99 55%,#04060c33),url(stadium.svg) 50% 100%/cover no-repeat}.hero::after{width:70px;height:70px}
+  :where(:root[data-theme=light]) .hero::before{background:linear-gradient(180deg,#0a4d86e6,#0a4d86bf 55%,#0a4d8600),url(stadium-day.svg) 50% 100%/cover no-repeat}.cup{width:140px;height:164px}.steps3{gap:16px;padding:24px 12px 12px}
   .duel{grid-template-columns:1fr;gap:1vh}.side-in{gap:1vh}.side-in .logo{width:110px;height:110px;font-size:52px}.match{padding:16px}.progress-list a{grid-template-columns:1fr;gap:8px}
   footer{padding-top:70px}
   form.row>label:not(.check){flex:1 1 140px}
@@ -945,17 +1036,33 @@ figure img,figure .noimg{width:28mm;height:35mm;object-fit:cover;border:1px soli
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact;animation:none!important;transition:none!important}
   .stats div::after,.empty::before,.match .vs::before,h2::before,
   .lights,.dust,.rays,.step::before,.step::after,
-  .ripple,.loading,.route,.stadium3d,.fireworks,.lasers,.parade,
+  .hero-ball,.juggle,.deck-dots,.ripple,.loading,.route,.stadium3d,.fireworks,.lasers,.parade,
   .no-print,.flash,.dock,nav.sub,.to-top,.confetti,#finder,body::before{display:none!important}
   html,body,body.sheet{background:#fff;font-size:12.5px;padding:0}
   main{max-width:none;padding:0}
   .wait-in{opacity:1}
   h1,h2{background:none;color:#111}
-  .page-head,.timeline span,.compare{background:#fff;color:#111;border:0;box-shadow:none;min-height:0}.page-head>.icon{display:none}.page-head .about,.page-head .crumb,.page-head .crumb a{color:#333;text-shadow:none}.page-head h1{color:#111;filter:none}
+  .page-head,.timeline span,.compare{background:#fff!important;color:#111;border:0;box-shadow:none;min-height:0}.page-head>.icon{display:none}.page-head .about,.page-head .crumb,.page-head .crumb a{color:#333;text-shadow:none}.page-head h1{color:#111;filter:none}
   body{background-image:none}
   .match,.tie{background:#fff;transform:none}.score,.tie i{background:#fff;color:#111;border:1px solid #888;box-shadow:none}
   .side.win b{color:#111}
   th{background:#eee;color:#111}
   .a4,.cert{margin:0;zoom:1}
   a{color:inherit;text-decoration:none}
+}
+
+/* ---- หลังบ้าน: เมนูใหญ่ กดง่าย อยู่นิ่ง ---- */
+nav.bar.admin{flex-wrap:wrap;overflow:visible;white-space:normal;gap:8px;padding-bottom:12px}
+nav.bar.admin>a{min-height:44px;padding:8px 14px;font-size:15px;border:1px solid var(--line)}
+body.manage .top{position:static}
+body.manage :is(button,.button,.shortcuts a,.progress-list a,.match,.player,.tabs a){translate:none!important;scale:1!important;transform:none!important}
+.fixtures{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;width:100%}
+.fixtures fieldset{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start;min-width:0;margin:0;padding:12px;border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
+.fixtures legend{padding:0 6px;font-weight:700}
+.fixtures label{min-width:0;margin:0}.fixtures :is(input,select){width:100%}
+.fixtures .wide{grid-column:1/-1;margin:0}
+@media screen and (max-width:760px){
+  nav.bar.admin{flex-wrap:nowrap;overflow-x:auto}
+  body.manage nav.bar.admin{display:grid;grid-template-columns:repeat(3,1fr);overflow:visible}
+  body.manage nav.bar.admin>a{flex-direction:column;justify-content:center;gap:3px;min-width:0;min-height:58px;padding:6px 4px;font-size:12.5px;text-align:center;white-space:normal;line-height:1.25}
 }
