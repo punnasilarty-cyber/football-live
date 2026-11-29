@@ -1,20 +1,10 @@
-// การเคลื่อนไหวที่ผูกกับข้อมูลการแข่งขัน: การ์ดขยาย แถบโหลด สกอร์สด อันดับขยับ เส้นทางแชมป์ และจับสลาก
+// การเคลื่อนไหวที่ผูกกับข้อมูลการแข่งขัน: แถบโหลด สกอร์สด เส้นทางแชมป์ และจับสลาก
 (() => {
   const root = document.documentElement;
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const still = () => root.classList.contains('calm') || root.classList.contains('easy');
   const make = (tag, className, text = '') => Object.assign(document.createElement(tag), { className, textContent: text });
-
-  // ---- 1. การ์ดขยายเป็นหน้าคู่แข่ง: ตั้งชื่อชิ้นส่วนของใบที่กด ให้เบราว์เซอร์เลื่อนไปยังชื่อเดียวกันในหน้าใหม่ ----
-  const parts = card => [...$$('.side .logo', card), $('.score', card)];
-  document.addEventListener('click', e => {
-    const card = e.target.closest('a.match, a.spot');
-    if (!card || still() || e.ctrlKey || e.metaKey || !/match[/-]\d+/.test(card.getAttribute('href') ?? '')) return;
-    const [home, away, score] = parts(card);
-    for (const [el, name] of [[home, 'vt-home'], [away, 'vt-away'], [score, 'vt-score']]) if (el) el.style.viewTransitionName = name;
-  });
-  addEventListener('pageshow', () => $$('a.match *, a.spot *').forEach(el => { el.style.viewTransitionName = ''; }));
 
   // ---- 6. ลูกบอลกลิ้งบอกว่ากำลังโหลด (ขึ้นเมื่อรอนานกว่า 0.3 วินาที) ----
   let waiting;
@@ -74,34 +64,6 @@
     setInterval(poll, 10000);
     root.dataset.polling = '1';
   }
-
-  // ---- 2. จอใหญ่: แถวทีมเลื่อนจากอันดับเดิมไปอันดับใหม่ ----
-  const slides = $$('.tv .slide');
-  const move = slide => {
-    const rows = $$('tbody tr', slide);
-    if (!rows.length) return;
-    const key = `rank:${$('h2', slide)?.textContent}`;
-    const names = rows.map(r => r.cells[1]?.textContent.trim() ?? '');
-    let before = [];
-    try { before = JSON.parse(localStorage.getItem(key) || '[]'); localStorage.setItem(key, JSON.stringify(names)); } catch { return; }
-    const height = rows[0].offsetHeight;
-    rows.forEach((row, i) => {
-      const was = before.indexOf(names[i]);
-      $('.shift', row)?.remove();
-      if (was < 0 || was === i) return;
-      row.cells[1].append(make('em', `shift ${was > i ? 'up' : 'down'}`, `${was > i ? '▲' : '▼'}${Math.abs(was - i)}`));
-      if (!still()) row.animate([{ transform: `translateY(${(was - i) * height}px)`, background: '#facc1555' }, { transform: 'none', background: 'transparent' }], { duration: 1600, delay: 500, easing: 'cubic-bezier(.6,0,.2,1)', fill: 'backwards' });
-    });
-  };
-  if (slides.length) {
-    const watch = new MutationObserver(changes => changes.forEach(c => { if (!c.target.hidden) move(c.target); }));
-    slides.forEach(s => watch.observe(s, { attributes: true, attributeFilter: ['hidden'] }));
-    const first = slides.find(s => !s.hidden);
-    if (first) move(first);
-  }
-
-  // จอใหญ่ที่ยังไม่มีข้อมูล โหลดใหม่เป็นระยะเพื่อรอผลแรก
-  if ($('.tv') && !slides.length) setTimeout(() => location.reload(), 60000);
 
   // ---- 4. ผังน็อกเอาต์: เส้นทองวิ่งตามทางของแชมป์ ----
   const bracket = $('.bracket');

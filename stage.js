@@ -1,4 +1,4 @@
-// ฉากเวที: พิธีเปิดงาน สนาม 3 มิติ และถ้วยรางวัล 3 มิติ (ไม่ใช้ไลบรารี)
+// ฉากเวที: พิธีเปิดงานและสนาม 3 มิติ (ไม่ใช้ไลบรารี)
 (() => {
   const root = document.documentElement;
   const $ = (s, el = document) => el.querySelector(s);
@@ -137,21 +137,20 @@
   const arena3d = $('.stadium3d');
   if (arena3d) {
     const world = $('.world', arena3d);
-    let spin = -24, tilt = 62, zoom = 1, touched = false;
+    let spin = -24, tilt = 62, zoom = 1;
     const apply = () => {
       world.style.setProperty('--spin', `${spin}deg`);
       world.style.setProperty('--tilt', `${tilt}deg`);
       world.style.setProperty('--zoom', zoom);
     };
     const fit = () => { arena3d.style.setProperty('--fit', Math.min(1, arena3d.clientWidth / 880)); };
-    draggable(arena3d, (dx, dy) => { touched = true; spin += dx * .4; tilt = clamp(tilt - dy * .3, 25, 82); apply(); });
+    draggable(arena3d, (dx, dy) => { spin += dx * .4; tilt = clamp(tilt - dy * .3, 25, 82); apply(); });
     $$('[data-zoom]').forEach(b => { b.onclick = () => { zoom = clamp(zoom + Number(b.dataset.zoom), .6, 1.6); apply(); }; });
-    $('[data-home]').onclick = () => { spin = -24; tilt = 62; zoom = 1; touched = false; apply(); };
+    $('[data-home]').onclick = () => { spin = -24; tilt = 62; zoom = 1; apply(); };
     addEventListener('resize', fit);
     fit(); apply();
     $('[data-fly]').onclick = () => {
       if (still()) return;
-      touched = true;
       const t0 = performance.now(), from = spin;
       const fly = t => {
         const p = Math.min(1, (t - t0) / 9000), ease = .5 - Math.cos(p * Math.PI) / 2;
@@ -163,154 +162,5 @@
       };
       requestAnimationFrame(fly);
     };
-    // หมุนช้า ๆ จนกว่าผู้ชมจะจับ
-    let before = performance.now();
-    const idle = t => {
-      if (!touched && !still() && !document.hidden) { spin += (t - before) * .004; apply(); }
-      before = t;
-      requestAnimationFrame(idle);
-    };
-    requestAnimationFrame(idle);
   }
-
-  // ---- 3. ถ้วยรางวัล 3 มิติ: พื้นผิวจากการหมุนเส้นรอบแกน วาดบน canvas ----
-  const canvas = $('canvas.trophy3d');
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  const SEG = 56;
-  const faces = [];
-  const GOLD = [233, 188, 62], DARK = [26, 32, 48], RIM = [250, 225, 140];
-  // รูปทรง [รัศมี, ความสูง] จากฐานถึงปากถ้วย
-  const lathe = (profile, color, shine) => {
-    for (let i = 0; i < profile.length - 1; i++) {
-      for (let s = 0; s < SEG; s++) {
-        const a = s / SEG * Math.PI * 2, b = (s + 1) / SEG * Math.PI * 2;
-        const p = (k, ang) => [Math.sin(ang) * profile[k][0], profile[k][1], Math.cos(ang) * profile[k][0]];
-        faces.push({ points: [p(i, a), p(i, b), p(i + 1, b), p(i + 1, a)], color, shine });
-      }
-    }
-  };
-  lathe([[0, 0], [78, 0], [80, 8], [70, 12]], GOLD, 1);
-  lathe([[70, 12], [66, 62], [0, 62]], DARK, .5);
-  lathe([[60, 62], [40, 70], [18, 82], [12, 100], [11, 118], [22, 126], [12, 134], [20, 142], [46, 156], [66, 178], [76, 205], [80, 240], [84, 262]], GOLD, 1);
-  lathe([[84, 262], [86, 268], [78, 268]], RIM, 1);
-  lathe([[78, 268], [72, 235], [60, 200], [30, 168], [0, 162]], [150, 112, 30], .7);
-  // หูจับ: ท่อโค้งสองข้าง
-  for (const side of [-1, 1]) {
-    const path = Array.from({ length: 19 }, (_, i) => {
-      const t = i / 18, ang = -Math.PI / 2 + t * Math.PI;
-      return [side * (68 + Math.cos(ang) * 52), 208 + Math.sin(ang) * 42];
-    });
-    const ring = i => Array.from({ length: 9 }, (_, k) => {
-      const [x, y] = path[i], [px, py] = path[Math.max(0, i - 1)], [nx, ny] = path[Math.min(path.length - 1, i + 1)];
-      const len = Math.hypot(nx - px, ny - py) || 1, u = k / 8 * Math.PI * 2, r = 7.5;
-      return [x + -(ny - py) / len * Math.cos(u) * r, y + (nx - px) / len * Math.cos(u) * r, Math.sin(u) * r];
-    });
-    for (let i = 0; i < path.length - 1; i++) {
-      const a = ring(i), b = ring(i + 1);
-      for (let k = 0; k < 8; k++) faces.push({ points: [a[k], a[k + 1], b[k + 1], b[k]], color: GOLD, shine: 1, both: true });
-    }
-  }
-
-  // ป้ายชื่อแชมป์: วาดข้อความเป็นภาพ แล้วตัดเป็นแถบแนวตั้งพันรอบฐาน (ไม่ตัดสระวรรณยุกต์ไทย)
-  const plate = document.createElement('canvas');
-  const engrave = () => {
-    plate.width = 720; plate.height = 120;
-    const p = plate.getContext('2d');
-    p.fillStyle = '#f0d27a'; p.fillRect(0, 8, 720, 104);
-    p.fillStyle = '#231903'; p.textAlign = 'center'; p.textBaseline = 'middle';
-    for (const [text, size, y] of [[canvas.dataset.name, 54, 48], [canvas.dataset.sub, 26, 92]]) {
-      let s = size;
-      do { p.font = `900 ${s}px Seed, sans-serif`; s -= 2; } while (p.measureText(text).width > 690 && s > 10);
-      p.fillText(text, 360, y);
-    }
-  };
-
-  let spin = .5, tilt = .22, size = 0;
-  const resize = () => {
-    const box = Math.min(canvas.parentElement.clientWidth, 620), ratio = Math.min(2, devicePixelRatio || 1);
-    size = box;
-    canvas.style.width = `${box}px`; canvas.style.height = `${box}px`;
-    canvas.width = box * ratio; canvas.height = box * ratio;
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    draw();
-  };
-  const light = (() => { const v = [-.45, .55, .7], n = Math.hypot(...v); return v.map(x => x / n); })();
-  function draw() {
-    if (!size) return;
-    const cs = Math.cos(spin), sn = Math.sin(spin), ct = Math.cos(tilt), st = Math.sin(tilt);
-    const k = size / 340;
-    const view = ([x, y, z]) => {
-      const x1 = x * cs + z * sn, z1 = -x * sn + z * cs, y0 = y - 134;
-      return [x1, y0 * ct - z1 * st, y0 * st + z1 * ct];
-    };
-    const screen = ([x, y, z]) => { const d = 900 / (900 - z); return [size / 2 + x * d * k, size / 2 - y * d * k]; };
-    ctx.clearRect(0, 0, size, size);
-    const shadow = ctx.createRadialGradient(size / 2, size * .9, 0, size / 2, size * .9, size * .34);
-    shadow.addColorStop(0, '#000a'); shadow.addColorStop(1, '#0000');
-    ctx.fillStyle = shadow; ctx.fillRect(0, 0, size, size);
-    const list = [];
-    for (const f of faces) {
-      const p = f.points.map(view);
-      const u = [p[2][0] - p[0][0], p[2][1] - p[0][1], p[2][2] - p[0][2]], v = [p[3][0] - p[1][0], p[3][1] - p[1][1], p[3][2] - p[1][2]];
-      let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
-      const len = Math.hypot(...n);
-      if (!len) continue;
-      n = n.map(x => x / len);
-      if (n[2] < 0) n = n.map(x => -x);
-      const diffuse = Math.max(0, n[0] * light[0] + n[1] * light[1] + n[2] * light[2]);
-      // แสงสะท้อนแบบโลหะ: จุดสว่างจัด บวกแถบสะท้อนตามแนวนอน
-      const spec = diffuse ** 22 * f.shine, band = Math.max(0, Math.cos(n[0] * 7 + 1)) ** 6 * .28 * f.shine;
-      const rgb = f.color.map((c, i) => Math.round(clamp(c * (.28 + diffuse * .8 + band) + spec * [255, 245, 210][i], 0, 255)));
-      list.push({ z: (p[0][2] + p[1][2] + p[2][2] + p[3][2]) / 4, p, color: `rgb(${rgb})` });
-    }
-    list.sort((a, b) => a.z - b.z);
-    for (const f of list) {
-      ctx.beginPath();
-      f.p.map(screen).forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
-      ctx.closePath();
-      ctx.fillStyle = ctx.strokeStyle = f.color;
-      ctx.lineWidth = .8; ctx.fill(); ctx.stroke();
-    }
-    // ป้ายชื่อบนฐาน: พันครึ่งรอบ ด้านหน้าและด้านหลังอย่างละแผ่น
-    const SLICE = 90, span = Math.PI * .86;
-    for (const turn of [0, Math.PI]) {
-      for (let i = 0; i < SLICE; i++) {
-        const a = turn - span / 2 + i / SLICE * span, b = a + span / SLICE;
-        if (Math.cos((a + b) / 2 + spin) <= .08) continue;
-        const at = (ang, y) => screen(view([Math.sin(ang) * 69.5, y, Math.cos(ang) * 69.5]));
-        const [x0, top] = at(a, 56), [x1] = at(b, 56), [, bottom] = at((a + b) / 2, 18);
-        ctx.drawImage(plate, i * plate.width / SLICE, 0, plate.width / SLICE + 1, plate.height, x0, top, x1 - x0 + .8, bottom - top);
-      }
-    }
-  }
-  const stars = Array.from({ length: 26 }, (_, i) => ({ x: .12 + (i * .618) % .76, y: .06 + (i * .377) % .74, p: i * 1.7, s: 3 + (i % 5) * 2 }));
-  // ประกายแสงสี่แฉกรอบถ้วย
-  function twinkle(t) {
-    if (still()) return;
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    for (const s of stars) {
-      const a = Math.max(0, Math.sin(t / 420 + s.p)) ** 6;
-      if (a < .05) continue;
-      const x = s.x * size, y = s.y * size, r = s.s * a * size / 340;
-      ctx.fillStyle = `rgba(255,246,200,${a})`;
-      ctx.beginPath();
-      for (let k = 0; k < 8; k++) { const q = k * Math.PI / 4, d = k % 2 ? r * .18 : r * 1.6; ctx.lineTo(x + Math.cos(q) * d, y + Math.sin(q) * d); }
-      ctx.fill();
-    }
-    ctx.restore();
-  }
-  const holding = draggable(canvas, (dx, dy) => { spin += dx * .012; tilt = clamp(tilt + dy * .006, -.15, .75); draw(); });
-  let previous = performance.now(), visible = true;
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(canvas);
-  const animate = t => {
-    if (visible && !holding() && !still() && !document.hidden) { spin += (t - previous) * .0005; draw(); twinkle(t); }
-    previous = t;
-    requestAnimationFrame(animate);
-  };
-  addEventListener('resize', resize);
-  engrave(); resize();
-  document.fonts.load('900 54px Seed').then(() => { engrave(); draw(); });
-  requestAnimationFrame(animate);
 })();

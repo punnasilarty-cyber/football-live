@@ -47,6 +47,46 @@ addEventListener('keydown', e => {
   if (open) { open.open = false; open.querySelector('summary').focus(); }
 });
 
+// จับคู่: บอกว่าตัวเลือกไหนใช้ไปแล้วและกันเลือกซ้ำ (เซิร์ฟเวอร์ตรวจอีกชั้น)
+for (const box of document.querySelectorAll('[data-picker]')) {
+  const form = box.closest('form');
+  const once = box.dataset.picker === 'once';
+  const groups = JSON.parse(box.dataset.groups || '{}');
+  const sets = [...box.querySelectorAll('fieldset')];
+  const picks = set => [...set.querySelectorAll('select')];
+  const key = (a, b) => [a, b].sort().join();
+  const pairOf = set => {
+    if (set.dataset.met) return key(...set.dataset.met.split(','));
+    const [a, b] = picks(set).map(s => s.value);
+    return set.dataset.stage === 'group' && a && b ? key(a, b) : '';
+  };
+  const where = set => set.querySelector('legend').textContent.split(' · ')[0];
+  const reason = (set, select, team) => {
+    const mate = picks(set).find(s => s !== select)?.value;
+    if (team === mate) return ['เลือกแล้วในคู่นี้', true];
+    if (once) {
+      const used = sets.find(other => picks(other).some(s => s !== select && s.value === team));
+      return used ? [`เลือกแล้ว (${where(used)})`, true] : ['', false];
+    }
+    if (!mate || set.dataset.stage !== 'group') return ['', false];
+    if (groups[team] !== groups[mate]) return ['คนละสาย', true];
+    const used = sets.find(other => other !== set && pairOf(other) === key(team, mate));
+    return used ? [`จับคู่ไปแล้ว (${where(used)})`, !form.elements.repeat?.checked] : ['', false];
+  };
+  const refresh = () => {
+    for (const set of sets) for (const select of picks(set)) for (const option of select.options) {
+      if (!option.value) continue;
+      const [why, block] = reason(set, select, option.value);
+      option.dataset.name ??= option.textContent;
+      option.textContent = why ? `${option.dataset.name} · ${why}` : option.dataset.name;
+      // ค่าที่เลือกอยู่ห้ามปิด ไม่อย่างนั้นฟอร์มจะไม่ส่งค่านั้น
+      option.disabled = block && option.value !== select.value;
+    }
+  };
+  form.addEventListener('change', refresh);
+  refresh();
+}
+
 // ปุ่ม − + สำหรับกรอกสกอร์ข้างสนาม
 for (const input of document.querySelectorAll('input[name=hs],input[name=as_],input[name=hp],input[name=ap]')) {
   const box = make('span', { className: 'stepper' });
