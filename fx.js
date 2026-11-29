@@ -29,7 +29,7 @@
         e.target.addEventListener('animationend', () => { e.target.classList.remove('in'); e.target.style.animationDelay = ''; }, { once: true });
       }
     }, { rootMargin: '0px 0px -40px' });
-    for (const el of $$('main .match, main .group, main .tie, main .step, main .player, main .gallery a, main > h2, main .scroll, main .stats div, main .champ')) {
+    for (const el of $$('main .match, main .group, main .tie, main .step, main .player, main .gallery a, main .tl-item, main .tl-day>h2, main > h2, main .scroll, main .stats div, main .champ')) {
       // ของที่เห็นอยู่แล้วเมื่อเปิดหน้า ไม่ต้องซ่อนก่อน
       if (el.getBoundingClientRect().top < innerHeight) continue;
       el.classList.add('wait-in'); seen.observe(el);

@@ -152,6 +152,27 @@
     }
   }
 
+  // ---- พิธีมอบเหรียญ: เปิดทีละอันดับ จบด้วยพลุกระดาษ ----
+  const show = $('.show');
+  if (show) {
+    const prizes = $$('.prize', show), start = $('[data-show-start]', show);
+    let round = 0;
+    start.onclick = async () => {
+      const mine = ++round;
+      prizes.forEach(p => p.classList.remove('shown'));
+      start.textContent = 'เริ่มใหม่';
+      let last;
+      for (const p of prizes) {
+        // อันดับที่เท่ากันขึ้นพร้อมกัน (ทองแดงร่วม)
+        if (!still() && p.dataset.medal !== last) await new Promise(r => setTimeout(r, p.dataset.medal === '1' ? 3200 : 1800));
+        if (mine !== round) return;
+        last = p.dataset.medal;
+        p.classList.add('shown');
+        if (last === '1' && !still()) $('[data-celebrate]', show).click();
+      }
+    };
+  }
+
   // ---- 7. พิธีจับสลาก: เปิดผลทีละทีม ----
   const stage = $('.ceremony');
   if (stage) {
