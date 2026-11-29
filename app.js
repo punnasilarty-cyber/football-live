@@ -27,6 +27,12 @@ if (saved) {
 document.addEventListener('click', e => {
   if (e.target.closest('[data-print]')) print();
   if (e.target.closest('[data-back]')) history.back();
+  const all = e.target.closest('[data-check-all]');
+  if (all) {
+    const boxes = [...all.closest('form').querySelectorAll('input[type=checkbox]')];
+    const on = boxes.some(b => !b.checked);
+    boxes.forEach(b => { b.checked = on; });
+  }
   const step = e.target.closest('[data-step]');
   if (step) {
     const input = step.parentElement.querySelector('input');
@@ -75,7 +81,7 @@ if (flash) {
   history.replaceState(null, '', url);
   setTimeout(() => flash.classList.add('gone'), 4000);
 }
-for (const nav of document.querySelectorAll('nav.sub, nav.tabs')) {
+for (const nav of document.querySelectorAll('nav.sub, nav.tabs, nav.bar.admin')) {
   const on = nav.querySelector('a.on');
   if (on) nav.scrollLeft = on.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2;
 }

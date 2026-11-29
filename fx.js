@@ -29,7 +29,7 @@
         e.target.addEventListener('animationend', () => { e.target.classList.remove('in'); e.target.style.animationDelay = ''; }, { once: true });
       }
     }, { rootMargin: '0px 0px -40px' });
-    for (const el of $$('main .match, main .group, main .tie, main > h2, main .scroll, main .stats div, main .champ')) {
+    for (const el of $$('main .match, main .group, main .tie, main .step, main .player, main .gallery a, main > h2, main .scroll, main .stats div, main .champ')) {
       // ของที่เห็นอยู่แล้วเมื่อเปิดหน้า ไม่ต้องซ่อนก่อน
       if (el.getBoundingClientRect().top < innerHeight) continue;
       el.classList.add('wait-in'); seen.observe(el);
@@ -37,14 +37,120 @@
     $$('.stats b').forEach(countUp);
   }
 
+  // ---- ความลึก: ฉากเลื่อนตามเมาส์ ----
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    for (const scene of $$('[data-depth]')) {
+      scene.addEventListener('pointermove', e => {
+        if (still()) return;
+        const r = scene.getBoundingClientRect();
+        scene.style.setProperty('--px', ((e.clientX - r.left) / r.width - .5).toFixed(3));
+        scene.style.setProperty('--py', ((e.clientY - r.top) / r.height - .5).toFixed(3));
+      });
+      scene.addEventListener('pointerleave', () => { scene.style.removeProperty('--px'); scene.style.removeProperty('--py'); });
+    }
+  }
+
+  // ---- ละอองแสงสปอตไลต์: วาดเฉพาะตอนมองเห็นแบนเนอร์ ----
+  const dust = $('canvas.dust');
+  if (dust) {
+    const ctx = dust.getContext('2d');
+    let bits = [], visible = true, running = false, last = 0;
+    const size = () => {
+      dust.width = dust.clientWidth; dust.height = dust.clientHeight;
+      bits = Array.from({ length: Math.min(90, Math.round(dust.width / 14)) }, () => ({
+        x: Math.random() * dust.width, y: Math.random() * dust.height, z: .3 + Math.random() * .7, p: Math.random() * 6 }));
+    };
+    const frame = t => {
+      if (!visible || still() || document.hidden) { running = false; ctx.clearRect(0, 0, dust.width, dust.height); return; }
+      const dt = Math.min(3, (t - last) / 16.7); last = t;
+      ctx.clearRect(0, 0, dust.width, dust.height);
+      for (const b of bits) {
+        b.y -= .35 * b.z * dt; b.x += Math.sin(t / 1400 + b.p) * .25 * b.z * dt;
+        if (b.y < -6) { b.y = dust.height + 6; b.x = Math.random() * dust.width; }
+        const r = 4.5 * b.z * b.z, g = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, r);
+        g.addColorStop(0, `rgba(255,236,170,${.75 * b.z})`); g.addColorStop(1, 'rgba(255,236,170,0)');
+        ctx.fillStyle = g; ctx.fillRect(b.x - r, b.y - r, r * 2, r * 2);
+      }
+      requestAnimationFrame(frame);
+    };
+    const start = () => { if (running || !visible || still()) return; running = true; last = performance.now(); requestAnimationFrame(frame); };
+    size(); addEventListener('resize', size);
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; start(); }).observe(dust);
+    document.addEventListener('visibilitychange', start);
+    document.addEventListener('click', () => setTimeout(start, 0));
+    start();
+  }
+
+  // ---- ฉากเปิดตัวคู่แข่งขันเต็มจอ (เมื่อกดเท่านั้น) ----
+  document.addEventListener('click', e => {
+    if (!e.target.closest('[data-intro]') || !HTMLDialogElement.prototype.showModal) return;
+    const arena = $('.arena');
+    const box = document.createElement('dialog');
+    box.className = 'intro';
+    const make = (tag, className, ...kids) => { const el = Object.assign(document.createElement(tag), { className }); el.append(...kids); return el; };
+    const [home, away] = $$('.corner', arena).map(c => {
+      const side = make('div', 'side-in');
+      const badge = $('.logo', c);
+      if (badge) side.append(badge.cloneNode(true));
+      side.append(make('b', '', $('a b', c)?.textContent ?? $('b', c)?.textContent ?? ''));
+      return side;
+    });
+    const close = make('button', '', 'ปิด');
+    close.type = 'button';
+    box.append(make('p', '', $('p', arena)?.textContent ?? ''), make('div', 'duel', home, make('strong', '', 'VS'), away), close);
+    close.onclick = () => box.close();
+    box.addEventListener('close', () => box.remove());
+    document.body.append(box);
+    box.showModal();
+  });
+
+  // ---- ระลอกจากจุดที่กด ----
+  const PRESS = 'button, .button, .tabs a, .panel a, .dock > a, .dock summary, nav.bar > a, nav.bar summary, .shortcuts a, .group a';
+  document.addEventListener('pointerdown', e => {
+    const el = e.target.closest(PRESS);
+    if (!el || el.disabled || still()) return;
+    const r = el.getBoundingClientRect(), size = Math.hypot(r.width, r.height) * 2;
+    const wave = Object.assign(document.createElement('span'), { className: 'ripple' });
+    wave.setAttribute('aria-hidden', 'true');
+    Object.assign(wave.style, { width: `${size}px`, height: `${size}px`, left: `${e.clientX - r.left - size / 2}px`, top: `${e.clientY - r.top - size / 2}px` });
+    el.classList.add('pressable');
+    el.append(wave);
+    setTimeout(() => wave.remove(), 650);
+  });
+
+  // ---- ปุ่มเอนตามเมาส์เล็กน้อย ----
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    const reset = el => { el.style.removeProperty('--mx'); el.style.removeProperty('--my'); };
+    document.addEventListener('pointermove', e => {
+      const el = e.target.closest?.('button, .button');
+      if (!el || el.closest('.stepper') || still()) return;
+      const r = el.getBoundingClientRect();
+      el.style.setProperty('--mx', `${((e.clientX - r.left) / r.width - .5) * 6}px`);
+      el.style.setProperty('--my', `${((e.clientY - r.top) / r.height - .5) * 4}px`);
+    }, { passive: true });
+    document.addEventListener('pointerout', e => {
+      const el = e.target.closest?.('button, .button');
+      if (el && !el.contains(e.relatedTarget)) reset(el);
+    });
+  }
+
+  // ---- ตัวเลขสกอร์เด้งเมื่อกด − + ----
+  document.addEventListener('click', e => {
+    const input = e.target.closest('[data-step]')?.parentElement.querySelector('input');
+    if (!input || still()) return;
+    input.animate([{ scale: 1.35 }, { scale: 1 }], { duration: 320, easing: 'cubic-bezier(.3,1.7,.5,1)' });
+  });
+
   // ---- การ์ดเอียงตามเมาส์ ----
   if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    for (const card of $$('.match, .spot')) {
+    for (const card of $$('.match, .spot, .step, .player, .shortcuts a')) {
       card.addEventListener('pointermove', e => {
         if (still()) return;
         const r = card.getBoundingClientRect();
-        card.style.setProperty('--ry', `${((e.clientX - r.left) / r.width - .5) * 7}deg`);
-        card.style.setProperty('--rx', `${(.5 - (e.clientY - r.top) / r.height) * 7}deg`);
+        card.style.setProperty('--ry', `${((e.clientX - r.left) / r.width - .5) * 14}deg`);
+        card.style.setProperty('--rx', `${(.5 - (e.clientY - r.top) / r.height) * 14}deg`);
+        card.style.setProperty('--gx', `${(e.clientX - r.left) / r.width * 100}%`);
+        card.style.setProperty('--gy', `${(e.clientY - r.top) / r.height * 100}%`);
       });
       card.addEventListener('pointerleave', () => { card.style.removeProperty('--rx'); card.style.removeProperty('--ry'); });
     }
@@ -118,6 +224,21 @@
   const top = $('[data-top]');
   if (top) addEventListener('scroll', () => { top.hidden = scrollY < 500; }, { passive: true });
 
+  // ---- ขยายรูปในแกลเลอรี ----
+  document.addEventListener('click', e => {
+    const link = e.target.closest('a[data-photo]');
+    if (!link || e.ctrlKey || e.metaKey || !HTMLDialogElement.prototype.showModal) return;
+    e.preventDefault();
+    const box = Object.assign(document.createElement('dialog'), { className: 'viewer' });
+    const picture = Object.assign(document.createElement('img'), { src: link.href, alt: $('img', link).alt });
+    const close = Object.assign(document.createElement('button'), { type: 'button', textContent: 'ปิด' });
+    box.append(picture, close);
+    box.addEventListener('click', ev => { if (ev.target === box || ev.target === close) box.close(); });
+    box.addEventListener('close', () => box.remove());
+    document.body.append(box);
+    box.showModal();
+  });
+
   // ---- กล่องค้นหาด่วน (Ctrl+K) ----
   const finder = $('#finder');
   function openFinder() {
@@ -163,6 +284,7 @@
       pause.textContent = on ? 'หยุด' : 'เล่นต่อ';
       pause.dataset.on = on ? '1' : '';
       bar.style.animationPlayState = on ? 'running' : 'paused';
+      // ครบรอบแล้วโหลดใหม่เพื่อรับผลล่าสุด
       if (on) timer = setInterval(() => (at === slides.length - 1 ? location.reload() : show(at + 1)), 9000);
     };
     $('[data-prev]').onclick = () => { show(at - 1); run(!!pause.dataset.on); };
@@ -175,6 +297,11 @@
   function celebrate() {
     $('.podium')?.classList.remove('show'); void $('.podium')?.offsetWidth; $('.podium')?.classList.add('show');
     if (still()) return;
+    if (!$('.podium')) {
+      const shout = Object.assign(document.createElement('div'), { className: 'goal-shout', textContent: 'ประตู!' });
+      document.body.append(shout);
+      setTimeout(() => shout.remove(), 2600);
+    }
     const canvas = Object.assign(document.createElement('canvas'), { className: 'confetti', width: innerWidth, height: innerHeight });
     document.body.append(canvas);
     const ctx = canvas.getContext('2d'), css = getComputedStyle(root);

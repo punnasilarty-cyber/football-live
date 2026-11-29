@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<defs><radialGradient id="l" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#e9ecf1"/><stop offset="1" stop-color="#8b93a3"/></radialGradient>
+<radialGradient id="s" cx=".35" cy=".3" r=".8"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient>
+<clipPath id="c"><circle cx="100" cy="100" r="96"/></clipPath></defs>
+<circle cx="100" cy="100" r="96" fill="url(#l)"/>
+<g clip-path="url(#c)"><path d="M100.0 70.0L128.5 90.7L117.6 124.3L82.4 124.3L71.5 90.7ZM100.0 40.0L77.8 27.3L76.6 -1.3L123.4 -1.3L122.2 27.3ZM157.1 81.5L162.3 56.4L189.1 46.4L203.6 90.9L176.0 98.7ZM135.3 148.5L160.7 145.7L178.5 168.2L140.6 195.7L124.7 171.9ZM64.7 148.5L75.3 171.9L59.4 195.7L21.5 168.2L39.3 145.7ZM42.9 81.5L24.0 98.7L-3.6 90.9L10.9 46.4L37.7 56.4Z" fill="#141821"/><path d="M100.0 70.0L100.0 40.0M122.2 27.3L162.3 56.4M128.5 90.7L157.1 81.5M176.0 98.7L160.7 145.7M117.6 124.3L135.3 148.5M124.7 171.9L75.3 171.9M82.4 124.3L64.7 148.5M39.3 145.7L24.0 98.7M71.5 90.7L42.9 81.5M37.7 56.4L77.8 27.3" stroke="#5b6372" stroke-width="2.5" fill="none"/></g>
+<circle cx="100" cy="100" r="96" fill="url(#s)"/><circle cx="100" cy="100" r="96" fill="none" stroke="#c9a44c" stroke-width="3"/></svg>
